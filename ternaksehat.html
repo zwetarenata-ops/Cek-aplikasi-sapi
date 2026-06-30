@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TernakSehat — Pemantauan Kesehatan Ternak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg: #F1EFE2;
+    --bg-deep: #E8E4D2;
+    --ink: #2A2A22;
+    --ink-soft: #6B6856;
+    --green-deep: #1B3B2F;
+    --green-mid: #3E6B52;
+    --sage: #7FA374;
+    --gold: #D9A441;
+    --coral: #C2543B;
+    --card: #FFFFFF;
+    --line: #DEDACA;
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --font-display: "Fraunces", serif;
+    --font-body: "Plus Jakarta Sans", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .app{
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    padding-bottom: 90px;
+  }
+
+  /* ===== HEADER ===== */
+  header.top{
+    background: var(--green-deep);
+    color: #F4F1E6;
+    padding: 22px 20px 26px;
+    border-radius: 0 0 28px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  header.top::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-60px;
+    width:180px; height:180px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(217,164,65,0.18), transparent 70%);
+  }
+  .top-row{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .brand{ display:flex; align-items:center; gap:9px; }
+  .brand-mark{
+    width:34px; height:34px; border-radius:10px;
+    background: var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display); font-weight:700; color: var(--green-deep); font-size:17px;
+  }
+  .brand-name{ font-family: var(--font-display); font-weight:600; font-size:17px; letter-spacing:0.2px; }
+  .farm-name{ font-size:11.5px; color:#C9C7B0; margin-top:1px; }
+  .date-badge{
+    font-family: var(--font-mono); font-size:11px; color:#C9C7B0;
+    text-align:right;
+  }
+  .date-badge b{ display:block; color:#F4F1E6; font-size:12.5px; }
+
+  .herd-summary{
+    margin-top:20px;
+    display:flex; gap:10px;
+  }
+  .sum-card{
+    flex:1;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 11px 12px;
+  }
+  .sum-card .n{ font-family: var(--font-mono); font-size:21px; font-weight:600; line-height:1; }
+  .sum-card .l{ font-size:10.5px; color:#C9C7B0; margin-top:5px; }
+  .sum-card.ok .n{ color: #9FD3A8; }
+  .sum-card.warn .n{ color: var(--gold); }
+  .sum-card.alert .n{ color: #E8A294; }
+
+  /* ===== ALERT BANNER ===== */
+  .alert-banner{
+    margin: 16px 20px 0;
+    background: #FBEAE3;
+    border: 1px solid #EFC4B2;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .alert-banner .dot{
+    width:9px; height:9px; border-radius:50%; background: var(--coral);
+    margin-top:5px; flex-shrink:0;
+    box-shadow: 0 0 0 4px rgba(194,84,59,0.15);
+  }
+  .alert-banner .txt b{ font-size:13.5px; display:block; color:#7A2F1E; }
+  .alert-banner .txt span{ font-size:12px; color:#8A5B4C; }
+
+  /* ===== ANIMAL SELECTOR ===== */
+  .selector-row{
+    display:flex; gap:10px;
+    padding: 18px 20px 4px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .selector-row::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex-shrink:0;
+    width:74px;
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding:9px 6px 8px;
+    text-align:center;
+    cursor:pointer;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .chip.active{ border-color: var(--green-mid); transform: translateY(-2px); }
+  .chip .ava{
+    width:38px; height:38px; border-radius:50%;
+    margin:0 auto 6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    position:relative;
+  }
+  .chip .ava.cow{ background:#E7E2CE; }
+  .chip .ava.goat{ background:#E2E9DC; }
+  .chip .status-ring{
+    position:absolute; bottom:-1px; right:-1px;
+    width:11px; height:11px; border-radius:50%;
+    border: 2px solid var(--card);
+  }
+  .status-ring.sehat{ background: var(--sage); }
+  .status-ring.waspada{ background: var(--gold); }
+  .status-ring.sakit{ background: var(--coral); }
+  .chip .nm{ font-size:11px; font-weight:700; }
+  .chip .id{ font-size:9px; color:var(--ink-soft); font-family:var(--font-mono); }
+
+  /* ===== SECTION ===== */
+  .section{ padding: 20px 20px 0; }
+  .section-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom: 12px;
+  }
+  .section-head h2{
+    font-family: var(--font-display);
+    font-size: 17px; font-weight:600;
+  }
+  .section-head .sub{ font-size:11.5px; color:var(--ink-soft); }
+
+  /* ===== ANIMAL DETAIL CARD ===== */
+  .detail-card{
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    border: 1px solid var(--line);
+  }
+  .detail-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .detail-top .who{ display:flex; gap:10px; align-items:center; }
+  .detail-top .ava-lg{
+    width:46px; height:46px; border-radius:14px;
+    background: var(--bg-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px;
+  }
+  .detail-top h3{ font-family:var(--font-display); font-size:16px; font-weight:600; }
+  .detail-top .meta{ font-size:11px; color:var(--ink-soft); }
+  .status-pill{
+    font-size:11px; font-weight:700; padding:5px 11px; border-radius:99px;
+    font-family: var(--font-mono);
+  }
+  .status-pill.sehat{ background:#E5F1E5; color:#2F6B3C; }
+  .status-pill.waspada{ background:#FBF1DD; color:#92660F; }
+  .status-pill.sakit{ background:#FBE7E2; color:#A33A22; }
+
+  /* vitals grid - collar readout style */
+  .vitals-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap:10px;
+    margin-bottom: 4px;
+  }
+  .vital{
+    border-radius: 16px;
+    padding: 13px 14px;
+    position: relative;
+    overflow:hidden;
+    border: 1px solid var(--line);
+  }
+  .vital.suhu{ background: linear-gradient(160deg, #FBF1DD, #F8F4E8); }
+  .vital.detak{ background: linear-gradient(160deg, #FBE7E2, #F8EFE8); }
+  .vital.aktivitas{ background: linear-gradient(160deg, #E5F1E5, #EFF3E8); }
+  .vital.ruminasi{ background: linear-gradient(160deg, #E2E9F1, #EBEEF3); }
+  .vital .vlabel{ font-size:10.5px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.3px; }
+  .vital .vval{ font-family: var(--font-mono); font-size:23px; font-weight:700; margin-top:3px; }
+  .vital .vval span{ font-size:12px; font-weight:600; color:var(--ink-soft); }
+  .vital .vrange{ font-size:9.5px; color:var(--ink-soft); margin-top:2px; }
+  .vital .vicon{ position:absolute; right:10px; top:10px; font-size:15px; opacity:0.55; }
+
+  /* ===== CHART CARD ===== */
+  .chart-card{
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    border: 1px solid var(--line);
+    margin-top: 14px;
+  }
+  .tabs{ display:flex; gap:6px; margin-bottom:14px; }
+  .tab{
+    font-size:11.5px; font-weight:600; padding:6px 12px; border-radius:99px;
+    background: var(--bg-deep); color: var(--ink-soft); cursor:pointer;
+    border: 1px solid transparent;
+  }
+  .tab.active{ background: var(--green-deep); color:#F4F1E6; }
+  .chart-wrap{ height:170px; }
+  .period-row{ display:flex; gap:8px; margin-top:12px; }
+  .period{
+    font-size:10.5px; font-family:var(--font-mono); color:var(--ink-soft);
+    padding:4px 9px; border-radius:8px; background: var(--bg-deep); cursor:pointer;
+  }
+  .period.active{ background: var(--gold); color: var(--green-deep); font-weight:700; }
+
+  /* ===== TIMELINE ===== */
+  .timeline{ margin-top:14px; }
+  .tl-item{
+    display:flex; gap:12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tl-item:last-child{ border-bottom:none; }
+  .tl-dot{ width:8px; height:8px; border-radius:50%; margin-top:6px; flex-shrink:0; }
+  .tl-dot.sehat{ background: var(--sage); }
+  .tl-dot.waspada{ background: var(--gold); }
+  .tl-dot.sakit{ background: var(--coral); }
+  .tl-content b{ font-size:12.5px; }
+  .tl-content p{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+  .tl-time{ font-size:10px; font-family:var(--font-mono); color:var(--ink-soft); margin-left:auto; white-space:nowrap; }
+
+  /* ===== BOTTOM NAV ===== */
+  nav.bottom{
+    position: fixed;
+    bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    display:flex;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .nav-item{
+    flex:1; text-align:center; cursor:pointer;
+    color: var(--ink-soft); font-size:10px; font-weight:600;
+  }
+  .nav-item .ic{ font-size:18px; display:block; margin-bottom:3px; }
+  .nav-item.active{ color: var(--green-deep); }
+
+  footer.credit{
+    text-align:center; font-size:10px; color:var(--ink-soft);
+    padding: 18px 20px 0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div>
+          <div class="brand-name">TernakSehat</div>
+          <div class="farm-name">Kandang Sumber Makmur</div>
+        </div>
+      </div>
+      <div class="date-badge">
+        <b>Selasa, 30 Jun</b>
+        Diperbarui 2 mnt lalu
+      </div>
+    </div>
+
+    <div class="herd-summary">
+      <div class="sum-card ok"><div class="n">9</div><div class="l">Sehat</div></div>
+      <div class="sum-card warn"><div class="n">2</div><div class="l">Waspada</div></div>
+      <div class="sum-card alert"><div class="n">1</div><div class="l">Perlu Periksa</div></div>
+    </div>
+  </header>
+
+  <div class="alert-banner" id="alertBanner">
+    <div class="dot"></div>
+    <div class="txt">
+      <b>Sigap (Sapi #04) butuh perhatian</b>
+      <span>Suhu tubuh 40.1°C & aktivitas turun drastis sejak pagi tadi.</span>
+    </div>
+  </div>
+
+  <div class="selector-row" id="selectorRow"></div>
+
+  <section class="section">
+    <div class="detail-card" id="detailCard"></div>
+
+    <div class="chart-card">
+      <div class="tabs" id="tabRow"></div>
+      <div class="chart-wrap"><canvas id="vitalChart"></canvas></div>
+      <div class="period-row">
+        <div class="period active" data-p="24j">24 Jam</div>
+        <div class="period" data-p="7h">7 Hari</div>
+        <div class="period" data-p="30h">30 Hari</div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:20px;">
+      <h2>Riwayat Aktivitas</h2>
+      <span class="sub">terbaru dulu</span>
+    </div>
+    <div class="chart-card" style="margin-top:0;">
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <footer class="credit">Prototipe — Smart Collar Monitoring · Lomba Esai Agribisnis Berkelanjutan</footer>
+
+  <nav class="bottom">
+    <div class="nav-item active"><span class="ic">⌂</span>Beranda</div>
+    <div class="nav-item"><span class="ic">🐄</span>Ternak</div>
+    <div class="nav-item"><span class="ic">📍</span>Lokasi</div>
+    <div class="nav-item"><span class="ic">⚙</span>Pengaturan</div>
+  </nav>
+</div>
+
+<script>
+const animals = [
+  { id:"SP-01", name:"Maemunah", type:"cow", icon:"🐄", status:"sehat", age:"3 thn", weight:"412 kg",
+    suhu:38.5, suhuRange:"38.0–39.3°C", detak:62, detakRange:"60–70 bpm", aktivitas:78, aktivitasLabel:"Normal", ruminasi:7.2, ruminasiRange:"jam/hari",
+    trend:[38.3,38.4,38.6,38.5,38.4,38.5,38.6,38.5],
+    timeline:[
+      {status:"sehat", title:"Pola makan normal", desc:"Ruminasi stabil 7.2 jam", time:"08:10"},
+      {status:"sehat", title:"Aktif bergerak", desc:"Aktivitas harian sesuai rata-rata", time:"06:45"},
+    ]},
+  { id:"SP-04", name:"Sigap", type:"cow", icon:"🐄", status:"sakit", age:"4 thn", weight:"455 kg",
+    suhu:40.1, suhuRange:"38.0–39.3°C", detak:88, detakRange:"60–70 bpm", aktivitas:21, aktivitasLabel:"Sangat rendah", ruminasi:3.1, ruminasiRange:"jam/hari",
+    trend:[38.6,38.8,39.1,39.4,39.8,40.0,40.1,40.1],
+    timeline:[
+      {status:"sakit", title:"Suhu tubuh naik tajam", desc:"40.1°C, melebihi ambang normal", time:"07:50"},
+      {status:"waspada", title:"Aktivitas menurun", desc:"Gerak turun 60% dari rata-rata", time:"05:30"},
+      {status:"sehat", title:"Kondisi normal", desc:"Vital sign dalam rentang sehat", time:"Kemarin 20:15"},
+    ]},
+  { id:"KB-02", name:"Si Belang", type:"goat", icon:"🐐", status:"waspada", age:"1.5 thn", weight:"34 kg",
+    suhu:39.6, suhuRange:"38.5–39.7°C", detak:84, detakRange:"70–90 bpm", aktivitas:54, aktivitasLabel:"Sedikit rendah", ruminasi:5.4, ruminasiRange:"jam/hari",
+    trend:[39.0,39.1,39.3,39.4,39.5,39.6,39.6,39.6],
+    timeline:[
+      {status:"waspada", title:"Suhu mendekati batas atas", desc:"39.6°C, perlu dipantau", time:"09:20"},
+      {status:"sehat", title:"Makan & minum normal", desc:"Tidak ada anomali lain", time:"06:00"},
+    ]},
+  { id:"KB-05", name:"Tole", type:"goat", icon:"🐐", status:"sehat", age:"2 thn", weight:"41 kg",
+    suhu:39.0, suhuRange:"38.5–39.7°C", detak:76, detakRange:"70–90 bpm", aktivitas:81, aktivitasLabel:"Normal", ruminasi:6.0, ruminasiRange:"jam/hari",
+    trend:[38.9,39.0,39.0,39.1,39.0,39.0,39.1,39.0],
+    timeline:[
+      {status:"sehat", title:"Kondisi stabil", desc:"Semua vital dalam rentang normal", time:"07:00"},
+    ]},
+];
+
+let activeId = "SP-04";
+let chart;
+
+function statusLabel(s){ return s==="sehat" ? "Sehat" : s==="waspada" ? "Waspada" : "Perlu Periksa"; }
+
+function renderSelector(){
+  const row = document.getElementById("selectorRow");
+  row.innerHTML = animals.map(a => `
+    <div class="chip ${a.id===activeId?'active':''}" data-id="${a.id}">
+      <div class="ava ${a.type}">${a.icon}<span class="status-ring ${a.status}"></span></div>
+      <div class="nm">${a.name}</div>
+      <div class="id">${a.id}</div>
+    </div>
+  `).join("");
+  row.querySelectorAll(".chip").forEach(el => el.addEventListener("click", () => {
+    activeId = el.dataset.id;
+    renderAll();
+  }));
+}
+
+function renderDetail(){
+  const a = animals.find(x => x.id === activeId);
+  const card = document.getElementById("detailCard");
+  card.innerHTML = `
+    <div class="detail-top">
+      <div class="who">
+        <div class="ava-lg">${a.icon}</div>
+        <div>
+          <h3>${a.name}</h3>
+          <div class="meta">${a.id} · ${a.age} · ${a.weight}</div>
+        </div>
+      </div>
+      <div class="status-pill ${a.status}">${statusLabel(a.status)}</div>
+    </div>
+    <div class="vitals-grid">
+      <div class="vital suhu"><span class="vicon">🌡</span>
+        <div class="vlabel">Suhu Tubuh</div>
+        <div class="vval">${a.suhu}<span>°C</span></div>
+        <div class="vrange">Normal: ${a.suhuRange}</div>
+      </div>
+      <div class="vital detak"><span class="vicon">♥</span>
+        <div class="vlabel">Detak Jantung</div>
+        <div class="vval">${a.detak}<span>bpm</span></div>
+        <div class="vrange">Normal: ${a.detakRange}</div>
+      </div>
+      <div class="vital aktivitas"><span class="vicon">🏃</span>
+        <div class="vlabel">Aktivitas</div>
+        <div class="vval">${a.aktivitas}<span>%</span></div>
+        <div class="vrange">${a.aktivitasLabel}</div>
+      </div>
+      <div class="vital ruminasi"><span class="vicon">🌾</span>
+        <div class="vlabel">Ruminasi</div>
+        <div class="vval">${a.ruminasi}<span>jam</span></div>
+        <div class="vrange">${a.ruminasiRange}</div>
+      </div>
+    </div>
+  `;
+}
+
+const vitalTabs = [
+  {key:"suhu", label:"Suhu", color:"#D9A441"},
+  {key:"detak", label:"Detak Jantung", color:"#C2543B"},
+  {key:"aktivitas", label:"Aktivitas", color:"#3E6B52"},
+];
+let activeTab = "suhu";
+
+function renderTabs(){
+  const row = document.getElementById("tabRow");
+  row.innerHTML = vitalTabs.map(t => `<div class="tab ${t.key===activeTab?'active':''}" data-k="${t.key}">${t.label}</div>`).join("");
+  row.querySelectorAll(".tab").forEach(el => el.addEventListener("click", () => {
+    activeTab = el.dataset.k;
+    renderTabs();
+    renderChart();
+  }));
+}
+
+function renderChart(){
+  const a = animals.find(x => x.id === activeId);
+  const tab = vitalTabs.find(t => t.key === activeTab);
+  const labels = ["00:00","03:00","06:00","09:00","12:00","15:00","18:00","21:00"];
+  let data = a.trend;
+  if(activeTab === "detak"){ data = a.trend.map(v => Math.round((v-36)*22 + 55)); }
+  if(activeTab === "aktivitas"){ data = a.trend.map((v,i) => Math.max(15, a.aktivitas + (i-4)*3)); }
+
+  if(chart) chart.destroy();
+  const ctx = document.getElementById("vitalChart").getContext("2d");
+  chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: tab.color,
+        backgroundColor: tab.color + "22",
+        fill: true,
+        tension: 0.4,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        borderWidth: 2.5,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display:false }, ticks: { font:{ family:"JetBrains Mono", size:9 }, color:"#6B6856" } },
+        y: { grid: { color:"#EDEADD" }, ticks: { font:{ family:"JetBrains Mono", size:9 }, color:"#6B6856" } }
+      }
+    }
+  });
+}
+
+function renderTimeline(){
+  const a = animals.find(x => x.id === activeId);
+  document.getElementById("timeline").innerHTML = a.timeline.map(t => `
+    <div class="tl-item">
+      <div class="tl-dot ${t.status}"></div>
+      <div class="tl-content">
+        <b>${t.title}</b>
+        <p>${t.desc}</p>
+      </div>
+      <div class="tl-time">${t.time}</div>
+    </div>
+  `).join("");
+}
+
+function renderAlertBanner(){
+  const critical = animals.find(a => a.status === "sakit");
+  const banner = document.getElementById("alertBanner");
+  if(critical){
+    banner.style.display = "flex";
+    banner.querySelector("b").textContent = `${critical.name} (${critical.id}) butuh perhatian`;
+    banner.querySelector("span").textContent = `Suhu tubuh ${critical.suhu}°C & aktivitas turun drastis sejak pagi tadi.`;
+  } else {
+    banner.style.display = "none";
+  }
+}
+
+document.querySelectorAll(".period").forEach(el => el.addEventListener("click", () => {
+  document.querySelectorAll(".period").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  renderChart();
+}));
+
+function renderAll(){
+  renderSelector();
+  renderDetail();
+  renderTabs();
+  renderChart();
+  renderTimeline();
+  renderAlertBanner();
+}
+
+renderAll();
+</script>
+</body>
+</html>
