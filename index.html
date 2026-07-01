@@ -3,533 +3,801 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TernakSehat — Pemantauan Kesehatan Ternak</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>TernakSehat — Smart Collar IoT</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root{
-    --bg: #F1EFE2;
-    --bg-deep: #E8E4D2;
-    --ink: #2A2A22;
-    --ink-soft: #6B6856;
-    --green-deep: #1B3B2F;
-    --green-mid: #3E6B52;
-    --sage: #7FA374;
-    --gold: #D9A441;
-    --coral: #C2543B;
-    --card: #FFFFFF;
-    --line: #DEDACA;
-    --radius-lg: 22px;
-    --radius-md: 14px;
-    --font-display: "Fraunces", serif;
-    --font-body: "Plus Jakarta Sans", sans-serif;
-    --font-mono: "JetBrains Mono", monospace;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  body{
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
-  .app{
-    max-width: 480px;
-    margin: 0 auto;
-    min-height: 100vh;
-    background: var(--bg);
-    position: relative;
-    padding-bottom: 90px;
-  }
+:root{
+  --bg:#F0F7EE;
+  --bg2:#FBF8F0;
+  --card:#FFFFFF;
+  --line:#DCEFD9;
+  --ink:#2A2A22;
+  --ink2:#5A5440;
+  --ink3:#8C8569;
+  --green:#3A7D50;
+  --green2:#5DAE72;
+  --green3:#D3F0DC;
+  --gold:#D9A441;
+  --gold2:#FFF3D4;
+  --gold3:#FFE8A3;
+  --coral:#FF6B47;
+  --coral2:#FFE8E3;
+  --coral3:#FFCCBA;
+  --sky:#5BB3D9;
+  --sky2:#E3EEF8;
+  --sky3:#BFD9EE;
+  --amber:#FFD97D;
+  --amber2:#FFF3D4;
+  --mint:#C6EBCF;
+  --mint2:#E3F5E8;
+  --r1:20px; --r2:14px; --r3:10px;
+  --shadow:0 3px 12px rgba(58,125,80,0.08);
+  --F:"Plus Jakarta Sans",sans-serif;
+  --FD:"Fraunces",serif;
+  --FM:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:var(--F);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:80px;}
 
-  /* ===== HEADER ===== */
-  header.top{
-    background: var(--green-deep);
-    color: #F4F1E6;
-    padding: 22px 20px 26px;
-    border-radius: 0 0 28px 28px;
-    position: relative;
-    overflow: hidden;
-  }
-  header.top::after{
-    content:"";
-    position:absolute;
-    right:-40px; top:-60px;
-    width:180px; height:180px;
-    border-radius:50%;
-    background: radial-gradient(circle, rgba(217,164,65,0.18), transparent 70%);
-  }
-  .top-row{ display:flex; justify-content:space-between; align-items:flex-start; }
-  .brand{ display:flex; align-items:center; gap:9px; }
-  .brand-mark{
-    width:34px; height:34px; border-radius:10px;
-    background: var(--gold);
-    display:flex; align-items:center; justify-content:center;
-    font-family: var(--font-display); font-weight:700; color: var(--green-deep); font-size:17px;
-  }
-  .brand-name{ font-family: var(--font-display); font-weight:600; font-size:17px; letter-spacing:0.2px; }
-  .farm-name{ font-size:11.5px; color:#C9C7B0; margin-top:1px; }
-  .date-badge{
-    font-family: var(--font-mono); font-size:11px; color:#C9C7B0;
-    text-align:right;
-  }
-  .date-badge b{ display:block; color:#F4F1E6; font-size:12.5px; }
+/* ===== PAGES ===== */
+.page{display:none;} .page.active{display:block;}
 
-  .herd-summary{
-    margin-top:20px;
-    display:flex; gap:10px;
-  }
-  .sum-card{
-    flex:1;
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 14px;
-    padding: 11px 12px;
-  }
-  .sum-card .n{ font-family: var(--font-mono); font-size:21px; font-weight:600; line-height:1; }
-  .sum-card .l{ font-size:10.5px; color:#C9C7B0; margin-top:5px; }
-  .sum-card.ok .n{ color: #9FD3A8; }
-  .sum-card.warn .n{ color: var(--gold); }
-  .sum-card.alert .n{ color: #E8A294; }
+/* ===== NAV ===== */
+nav.bot{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;
+  background:var(--card);border-top:1px solid var(--line);
+  display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  z-index:100;
+}
+.ni{flex:1;text-align:center;cursor:pointer;color:var(--ink3);font-size:10px;font-weight:600;transition:color .15s;}
+.ni .ic{font-size:20px;display:block;margin-bottom:2px;}
+.ni.on{color:var(--green);}
 
-  /* ===== ALERT BANNER ===== */
-  .alert-banner{
-    margin: 16px 20px 0;
-    background: #FBEAE3;
-    border: 1px solid #EFC4B2;
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-    display:flex;
-    gap:10px;
-    align-items:flex-start;
-  }
-  .alert-banner .dot{
-    width:9px; height:9px; border-radius:50%; background: var(--coral);
-    margin-top:5px; flex-shrink:0;
-    box-shadow: 0 0 0 4px rgba(194,84,59,0.15);
-  }
-  .alert-banner .txt b{ font-size:13.5px; display:block; color:#7A2F1E; }
-  .alert-banner .txt span{ font-size:12px; color:#8A5B4C; }
+/* ===== HEADER ===== */
+.hdr{
+  background:linear-gradient(135deg,#3A7D50,#2B5E3A);
+  color:#fff;padding:20px 18px 22px;
+  border-radius:0 0 24px 24px;position:relative;overflow:hidden;
+}
+.hdr::after{content:"";position:absolute;right:-30px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(217,164,65,0.2),transparent 70%);}
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-start;}
+.brand{display:flex;align-items:center;gap:9px;}
+.brand-mark{width:36px;height:36px;border-radius:12px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--FD);font-weight:700;color:#1B3B2F;font-size:18px;}
+.brand-name{font-family:var(--FD);font-weight:700;font-size:17px;}
+.brand-sub{font-size:10.5px;color:#C0E8CA;margin-top:1px;display:flex;align-items:center;gap:5px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#7FE89A;box-shadow:0 0 0 3px rgba(127,232,154,0.3);display:inline-block;}
+.date-badge{text-align:right;font-family:var(--FM);font-size:10.5px;color:#C0E8CA;}
+.date-badge b{display:block;color:#fff;font-size:12px;}
+.stat-row{display:flex;gap:8px;margin-top:18px;}
+.stat{flex:1;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:10px 10px 9px;}
+.stat .n{font-family:var(--FM);font-weight:700;font-size:20px;line-height:1;}
+.stat .l{font-size:9.5px;color:#C0E8CA;margin-top:4px;}
+.stat.ok .n{color:#A8F0B8;}
+.stat.warn .n{color:var(--amber);}
+.stat.bad .n{color:#FFB3A3;}
 
-  /* ===== ANIMAL SELECTOR ===== */
-  .selector-row{
-    display:flex; gap:10px;
-    padding: 18px 20px 4px;
-    overflow-x:auto;
-    scrollbar-width:none;
-  }
-  .selector-row::-webkit-scrollbar{ display:none; }
-  .chip{
-    flex-shrink:0;
-    width:74px;
-    background: var(--card);
-    border: 2px solid transparent;
-    border-radius: 16px;
-    padding:9px 6px 8px;
-    text-align:center;
-    cursor:pointer;
-    transition: border-color .15s ease, transform .15s ease;
-  }
-  .chip.active{ border-color: var(--green-mid); transform: translateY(-2px); }
-  .chip .ava{
-    width:38px; height:38px; border-radius:50%;
-    margin:0 auto 6px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:18px;
-    position:relative;
-  }
-  .chip .ava.cow{ background:#E7E2CE; }
-  .chip .ava.goat{ background:#E2E9DC; }
-  .chip .status-ring{
-    position:absolute; bottom:-1px; right:-1px;
-    width:11px; height:11px; border-radius:50%;
-    border: 2px solid var(--card);
-  }
-  .status-ring.sehat{ background: var(--sage); }
-  .status-ring.waspada{ background: var(--gold); }
-  .status-ring.sakit{ background: var(--coral); }
-  .chip .nm{ font-size:11px; font-weight:700; }
-  .chip .id{ font-size:9px; color:var(--ink-soft); font-family:var(--font-mono); }
+/* ===== ALERT BANNER ===== */
+.alert-wrap{margin:14px 16px 0;}
+.alert-box{background:#FFF0EB;border:1px solid var(--coral3);border-radius:14px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;}
+.alert-pulse{width:10px;height:10px;border-radius:50%;background:var(--coral);flex-shrink:0;margin-top:3px;box-shadow:0 0 0 4px rgba(255,107,71,0.18);}
+.alert-txt b{font-size:13px;display:block;color:#B83D1E;}
+.alert-txt span{font-size:11.5px;color:#C56848;}
 
-  /* ===== SECTION ===== */
-  .section{ padding: 20px 20px 0; }
-  .section-head{
-    display:flex; justify-content:space-between; align-items:baseline;
-    margin-bottom: 12px;
-  }
-  .section-head h2{
-    font-family: var(--font-display);
-    font-size: 17px; font-weight:600;
-  }
-  .section-head .sub{ font-size:11.5px; color:var(--ink-soft); }
+/* ===== SECTION ===== */
+.sec{padding:16px 16px 0;}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px;}
+.sec-head h2{font-family:var(--FD);font-size:16px;font-weight:600;}
+.sec-head .sub{font-size:11px;color:var(--ink3);}
 
-  /* ===== ANIMAL DETAIL CARD ===== */
-  .detail-card{
-    background: var(--card);
-    border-radius: var(--radius-lg);
-    padding: 18px;
-    border: 1px solid var(--line);
-  }
-  .detail-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
-  .detail-top .who{ display:flex; gap:10px; align-items:center; }
-  .detail-top .ava-lg{
-    width:46px; height:46px; border-radius:14px;
-    background: var(--bg-deep);
-    display:flex; align-items:center; justify-content:center;
-    font-size:22px;
-  }
-  .detail-top h3{ font-family:var(--font-display); font-size:16px; font-weight:600; }
-  .detail-top .meta{ font-size:11px; color:var(--ink-soft); }
-  .status-pill{
-    font-size:11px; font-weight:700; padding:5px 11px; border-radius:99px;
-    font-family: var(--font-mono);
-  }
-  .status-pill.sehat{ background:#E5F1E5; color:#2F6B3C; }
-  .status-pill.waspada{ background:#FBF1DD; color:#92660F; }
-  .status-pill.sakit{ background:#FBE7E2; color:#A33A22; }
+/* ===== ANIMAL CHIPS ===== */
+.chips-row{display:flex;gap:9px;padding:14px 16px 2px;overflow-x:auto;scrollbar-width:none;}
+.chips-row::-webkit-scrollbar{display:none;}
+.achip{flex-shrink:0;width:76px;background:var(--card);border:2px solid transparent;border-radius:16px;padding:9px 6px 8px;text-align:center;cursor:pointer;transition:all .15s ease;box-shadow:var(--shadow);}
+.achip.on{border-color:var(--green2);transform:translateY(-2px);}
+.achip .emo{font-size:22px;display:block;margin-bottom:2px;}
+.achip-ava{width:40px;height:40px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;position:relative;}
+.achip-ava.cow{background:#E7F3E7;}
+.achip-ava.goat{background:#E7EFF3;}
+.sring{position:absolute;bottom:-1px;right:-1px;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--card);}
+.sring.sehat{background:var(--green2);}
+.sring.waspada{background:var(--amber);}
+.sring.sakit{background:var(--coral);}
+.achip .nm{font-size:11px;font-weight:700;}
+.achip .id{font-size:9px;color:var(--ink3);font-family:var(--FM);}
 
-  /* vitals grid - collar readout style */
-  .vitals-grid{
-    display:grid; grid-template-columns: 1fr 1fr; gap:10px;
-    margin-bottom: 4px;
-  }
-  .vital{
-    border-radius: 16px;
-    padding: 13px 14px;
-    position: relative;
-    overflow:hidden;
-    border: 1px solid var(--line);
-  }
-  .vital.suhu{ background: linear-gradient(160deg, #FBF1DD, #F8F4E8); }
-  .vital.detak{ background: linear-gradient(160deg, #FBE7E2, #F8EFE8); }
-  .vital.aktivitas{ background: linear-gradient(160deg, #E5F1E5, #EFF3E8); }
-  .vital.ruminasi{ background: linear-gradient(160deg, #E2E9F1, #EBEEF3); }
-  .vital .vlabel{ font-size:10.5px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.3px; }
-  .vital .vval{ font-family: var(--font-mono); font-size:23px; font-weight:700; margin-top:3px; }
-  .vital .vval span{ font-size:12px; font-weight:600; color:var(--ink-soft); }
-  .vital .vrange{ font-size:9.5px; color:var(--ink-soft); margin-top:2px; }
-  .vital .vicon{ position:absolute; right:10px; top:10px; font-size:15px; opacity:0.55; }
+/* ===== VITAL CARDS ===== */
+.vital-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.vc{border-radius:var(--r1);padding:14px 14px 12px;position:relative;overflow:hidden;border:1px solid transparent;}
+.vc.suhu{background:linear-gradient(145deg,#FFF3D4,#FFE8A3);border-color:#FFD97D;}
+.vc.detak{background:linear-gradient(145deg,#FFE8E3,#FFCFC5);border-color:var(--coral3);}
+.vc.aktiv{background:linear-gradient(145deg,#E3F5E8,#C6EBCF);border-color:var(--mint);}
+.vc.rumin{background:linear-gradient(145deg,#E3EEF8,#C8E2F5);border-color:var(--sky3);}
+.vc .vico{position:absolute;right:12px;top:10px;font-size:16px;opacity:0.55;}
+.vc .vl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;color:var(--ink2);}
+.vc .vv{font-family:var(--FM);font-size:26px;font-weight:700;margin-top:4px;line-height:1;}
+.vc .vv em{font-size:13px;color:var(--ink2);font-style:normal;}
+.vc .vr{font-size:9px;color:var(--ink3);margin-top:3px;}
 
-  /* ===== CHART CARD ===== */
-  .chart-card{
-    background: var(--card);
-    border-radius: var(--radius-lg);
-    padding: 18px;
-    border: 1px solid var(--line);
-    margin-top: 14px;
-  }
-  .tabs{ display:flex; gap:6px; margin-bottom:14px; }
-  .tab{
-    font-size:11.5px; font-weight:600; padding:6px 12px; border-radius:99px;
-    background: var(--bg-deep); color: var(--ink-soft); cursor:pointer;
-    border: 1px solid transparent;
-  }
-  .tab.active{ background: var(--green-deep); color:#F4F1E6; }
-  .chart-wrap{ height:170px; }
-  .period-row{ display:flex; gap:8px; margin-top:12px; }
-  .period{
-    font-size:10.5px; font-family:var(--font-mono); color:var(--ink-soft);
-    padding:4px 9px; border-radius:8px; background: var(--bg-deep); cursor:pointer;
-  }
-  .period.active{ background: var(--gold); color: var(--green-deep); font-weight:700; }
+/* ===== GPS CARD ===== */
+.gps-card{background:linear-gradient(145deg,var(--sky),#3E94BC);border-radius:var(--r1);padding:14px 16px;color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px rgba(91,179,217,0.3);}
+.gps-ic{font-size:26px;}
+.gps-info b{font-size:13.5px;font-weight:700;display:block;}
+.gps-info span{font-size:10.5px;opacity:0.85;}
+.gps-info .coords{font-family:var(--FM);font-size:9px;opacity:0.75;margin-top:3px;}
+.gps-badge{margin-left:auto;background:rgba(255,255,255,0.25);border:1px solid rgba(255,255,255,0.35);border-radius:8px;padding:4px 10px;font-size:10px;font-weight:700;}
 
-  /* ===== TIMELINE ===== */
-  .timeline{ margin-top:14px; }
-  .tl-item{
-    display:flex; gap:12px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .tl-item:last-child{ border-bottom:none; }
-  .tl-dot{ width:8px; height:8px; border-radius:50%; margin-top:6px; flex-shrink:0; }
-  .tl-dot.sehat{ background: var(--sage); }
-  .tl-dot.waspada{ background: var(--gold); }
-  .tl-dot.sakit{ background: var(--coral); }
-  .tl-content b{ font-size:12.5px; }
-  .tl-content p{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
-  .tl-time{ font-size:10px; font-family:var(--font-mono); color:var(--ink-soft); margin-left:auto; white-space:nowrap; }
+/* ===== DETAIL CARD ===== */
+.detail-card{background:var(--card);border-radius:var(--r1);padding:16px;border:1px solid var(--line);box-shadow:var(--shadow);}
+.dc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.dc-who{display:flex;gap:10px;align-items:center;}
+.dc-av{width:48px;height:48px;border-radius:14px;background:var(--coral2);display:flex;align-items:center;justify-content:center;font-size:24px;}
+.dc-av.goat{background:var(--sky2);}
+.dc-name{font-family:var(--FD);font-size:16px;font-weight:600;}
+.dc-meta{font-size:11px;color:var(--ink3);}
+.spill{font-size:11px;font-weight:700;padding:5px 12px;border-radius:99px;font-family:var(--FM);}
+.spill.sehat{background:var(--mint2);color:#2B6B3E;}
+.spill.waspada{background:var(--amber2);color:#92660F;}
+.spill.sakit{background:var(--coral2);color:#B83D1E;}
 
-  /* ===== BOTTOM NAV ===== */
-  nav.bottom{
-    position: fixed;
-    bottom:0; left:50%; transform:translateX(-50%);
-    width:100%; max-width:480px;
-    background: var(--card);
-    border-top: 1px solid var(--line);
-    display:flex;
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-  }
-  .nav-item{
-    flex:1; text-align:center; cursor:pointer;
-    color: var(--ink-soft); font-size:10px; font-weight:600;
-  }
-  .nav-item .ic{ font-size:18px; display:block; margin-bottom:3px; }
-  .nav-item.active{ color: var(--green-deep); }
+/* Temp ring in detail */
+.temp-section{display:flex;align-items:center;gap:14px;margin-bottom:12px;background:var(--bg2);border-radius:14px;padding:12px;}
+.t-ring{position:relative;width:90px;height:90px;flex-shrink:0;}
+.t-ring svg{width:90px;height:90px;}
+.t-ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.t-ring-in .tv{font-family:var(--FM);font-size:18px;font-weight:700;line-height:1;}
+.t-ring-in .tl{font-size:9px;color:var(--ink3);margin-top:2px;}
+.t-detail .td-row{display:flex;justify-content:space-between;gap:16px;margin-bottom:5px;}
+.t-detail .td-k{font-size:10px;color:var(--ink3);}
+.t-detail .td-v{font-family:var(--FM);font-size:10.5px;font-weight:700;}
+.t-detail .td-v.ok{color:#2B6B3E;} .t-detail .td-v.bad{color:var(--coral);}
+.t-bar{height:5px;border-radius:99px;background:#F0EAD6;overflow:hidden;margin-top:6px;}
+.t-bar-f{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green2),var(--amber),var(--coral));}
 
-  footer.credit{
-    text-align:center; font-size:10px; color:var(--ink-soft);
-    padding: 18px 20px 0;
-  }
+/* ===== CHART ===== */
+.chart-card{background:var(--card);border-radius:var(--r1);padding:16px;border:1px solid var(--line);box-shadow:var(--shadow);}
+.tabs-row{display:flex;gap:6px;margin-bottom:12px;}
+.tab{font-size:11px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--bg);color:var(--ink3);cursor:pointer;transition:all .12s;}
+.tab.on{background:var(--green);color:#fff;}
+.chart-wrap{height:160px;}
+.period-row{display:flex;gap:7px;margin-top:10px;}
+.period{font-size:10px;font-family:var(--FM);color:var(--ink3);padding:4px 10px;border-radius:8px;background:var(--bg);cursor:pointer;}
+.period.on{background:var(--gold);color:#1B3B2F;font-weight:700;}
 
-  @media (prefers-reduced-motion: reduce){
-    *{ animation: none !important; transition: none !important; }
-  }
+/* ===== TIMELINE ===== */
+.tl-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);}
+.tl-item:last-child{border:none;}
+.tl-dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.tl-dot.sehat{background:var(--green2);}
+.tl-dot.waspada{background:var(--amber);}
+.tl-dot.sakit{background:var(--coral);}
+.tl-txt b{font-size:12.5px;}
+.tl-txt p{font-size:11px;color:var(--ink3);margin-top:2px;}
+.tl-time{font-size:9.5px;font-family:var(--FM);color:var(--ink3);margin-left:auto;white-space:nowrap;}
+
+/* ===== PAGE: GPS MAP ===== */
+.map-hdr{
+  background:linear-gradient(135deg,var(--sky),#3A8FB5);
+  color:#fff;padding:20px 18px 22px;
+  border-radius:0 0 24px 24px;
+}
+.map-hdr h1{font-family:var(--FD);font-size:19px;font-weight:700;}
+.map-hdr .sub{font-size:11px;opacity:0.8;margin-top:3px;}
+.map-container{
+  margin:14px 16px;
+  background:linear-gradient(165deg,#D4ECF7,#B8D8EC);
+  border-radius:var(--r1);height:260px;
+  position:relative;overflow:hidden;
+  border:1px solid var(--sky3);
+  box-shadow:var(--shadow);
+}
+.map-grid-h{position:absolute;width:100%;height:1px;background:rgba(91,179,217,0.2);}
+.map-grid-v{position:absolute;height:100%;width:1px;background:rgba(91,179,217,0.2);}
+.map-zone{position:absolute;border:2px dashed rgba(62,148,188,0.4);border-radius:12px;}
+.map-zone-lbl{position:absolute;font-size:10px;font-weight:700;color:#2A5070;background:rgba(255,255,255,0.75);padding:2px 7px;border-radius:6px;}
+.map-pin{position:absolute;width:14px;height:14px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.2);cursor:pointer;transition:transform .15s;}
+.map-pin:hover{transform:scale(1.3);}
+.map-pin.sehat{background:var(--green2);}
+.map-pin.waspada{background:var(--amber);}
+.map-pin.sakit{background:var(--coral);box-shadow:0 0 0 5px rgba(255,107,71,0.25),0 2px 6px rgba(0,0,0,0.2);}
+.map-pin-lbl{position:absolute;font-size:9px;font-weight:700;background:#fff;padding:2px 5px;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,0.14);white-space:nowrap;pointer-events:none;}
+.map-legend{position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,0.9);border-radius:10px;padding:7px 10px;box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+.map-legend .leg-row{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--ink2);margin-bottom:3px;}
+.map-legend .leg-row:last-child{margin:0;}
+.leg-dot{width:8px;height:8px;border-radius:50%;}
+.map-compass{position:absolute;top:10px;right:10px;width:28px;height:28px;background:rgba(255,255,255,0.88);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.map-title-badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,0.88);border-radius:9px;padding:4px 9px;font-size:10px;font-weight:700;color:#2A5070;}
+.herd-list{margin:0 16px;display:flex;flex-direction:column;gap:8px;}
+.herd-item{background:var(--card);border-radius:var(--r2);padding:12px 14px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);box-shadow:var(--shadow);}
+.herd-emo{font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:10px;}
+.herd-info{flex:1;}
+.herd-info b{font-size:13px;font-weight:700;}
+.herd-info span{font-size:11px;color:var(--ink3);}
+.herd-loc{font-size:10px;font-family:var(--FM);color:var(--sky);font-weight:600;}
+.herd-status{font-size:10px;font-weight:700;padding:4px 10px;border-radius:99px;}
+.herd-status.sehat{background:var(--mint2);color:#2B6B3E;}
+.herd-status.waspada{background:var(--amber2);color:#92660F;}
+.herd-status.sakit{background:var(--coral2);color:#B83D1E;}
+
+/* ===== PAGE: SETTINGS ===== */
+.set-hdr{background:linear-gradient(135deg,#B07D3A,#8A5F1E);color:#fff;padding:20px 18px 22px;border-radius:0 0 24px 24px;}
+.set-hdr h1{font-family:var(--FD);font-size:19px;font-weight:700;}
+.set-hdr .sub{font-size:11px;opacity:0.8;margin-top:3px;}
+.set-section{margin:14px 16px 0;}
+.set-section h3{font-family:var(--FD);font-size:14px;font-weight:600;margin-bottom:9px;color:var(--ink2);}
+.set-card{background:var(--card);border-radius:var(--r2);border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow);}
+.set-row{display:flex;align-items:center;padding:13px 14px;gap:12px;border-bottom:1px solid var(--line);}
+.set-row:last-child{border:none;}
+.set-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.set-ic.g{background:var(--mint2);}
+.set-ic.b{background:var(--sky2);}
+.set-ic.o{background:var(--amber2);}
+.set-ic.r{background:var(--coral2);}
+.set-info{flex:1;}
+.set-info b{font-size:13px;font-weight:700;display:block;}
+.set-info span{font-size:11px;color:var(--ink3);}
+.set-toggle{width:40px;height:22px;background:var(--green2);border-radius:99px;position:relative;cursor:pointer;}
+.set-toggle::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;}
+.set-toggle.off{background:#D9D5C4;}
+.set-toggle.off::after{right:auto;left:3px;}
+.set-arr{font-size:16px;color:var(--ink3);}
+.collar-card{background:linear-gradient(145deg,#E3F5E8,#C6EBCF);border-radius:var(--r2);padding:14px;border:1px solid var(--mint);display:flex;align-items:center;gap:12px;}
+.collar-emo{font-size:28px;}
+.collar-info b{font-size:13px;font-weight:700;display:block;color:#2B5E3A;}
+.collar-info span{font-size:11px;color:#4A8A5A;}
+.collar-bat{font-family:var(--FM);font-size:12px;font-weight:700;color:#2B5E3A;margin-top:4px;}
+
+footer.credit{text-align:center;font-size:10px;color:var(--ink3);padding:18px 16px 4px;}
 </style>
 </head>
 <body>
 <div class="app">
 
-  <header class="top">
-    <div class="top-row">
+<!-- ========== PAGE: BERANDA ========== -->
+<div class="page active" id="pg-home">
+
+  <header class="hdr">
+    <div class="hdr-row">
       <div class="brand">
         <div class="brand-mark">T</div>
         <div>
           <div class="brand-name">TernakSehat</div>
-          <div class="farm-name">Kandang Sumber Makmur</div>
+          <div class="brand-sub"><span class="live-dot"></span> Kandang Sumber Makmur</div>
         </div>
       </div>
       <div class="date-badge">
-        <b>Selasa, 30 Jun</b>
-        Diperbarui 2 mnt lalu
+        <b id="tgl">Selasa, 01 Jul</b>
+        <span id="jam">09:14 WIB</span>
       </div>
     </div>
-
-    <div class="herd-summary">
-      <div class="sum-card ok"><div class="n">9</div><div class="l">Sehat</div></div>
-      <div class="sum-card warn"><div class="n">2</div><div class="l">Waspada</div></div>
-      <div class="sum-card alert"><div class="n">1</div><div class="l">Perlu Periksa</div></div>
+    <div class="stat-row">
+      <div class="stat ok"><div class="n">9</div><div class="l">Sehat</div></div>
+      <div class="stat warn"><div class="n">2</div><div class="l">Waspada</div></div>
+      <div class="stat bad"><div class="n">1</div><div class="l">Kritis</div></div>
     </div>
   </header>
 
-  <div class="alert-banner" id="alertBanner">
-    <div class="dot"></div>
-    <div class="txt">
-      <b>Sigap (Sapi #04) butuh perhatian</b>
-      <span>Suhu tubuh 40.1°C & aktivitas turun drastis sejak pagi tadi.</span>
+  <div class="alert-wrap" id="alertWrap">
+    <div class="alert-box">
+      <div class="alert-pulse"></div>
+      <div class="alert-txt">
+        <b id="alertTitle">Sigap (SP-04) butuh perhatian!</b>
+        <span id="alertDesc">Suhu 40.1°C · Detak 88 bpm · Aktivitas turun 60%</span>
+      </div>
     </div>
   </div>
 
-  <div class="selector-row" id="selectorRow"></div>
+  <div class="chips-row" id="chipsRow"></div>
 
-  <section class="section">
+  <div class="sec">
+    <div class="sec-head">
+      <h2 id="animalName">Memuat...</h2>
+      <span class="sub" id="animalMeta"></span>
+    </div>
     <div class="detail-card" id="detailCard"></div>
+  </div>
 
+  <div class="sec">
     <div class="chart-card">
-      <div class="tabs" id="tabRow"></div>
-      <div class="chart-wrap"><canvas id="vitalChart"></canvas></div>
+      <div class="tabs-row" id="tabsRow"></div>
+      <div class="chart-wrap"><canvas id="vChart"></canvas></div>
       <div class="period-row">
-        <div class="period active" data-p="24j">24 Jam</div>
+        <div class="period on" data-p="24j">24 Jam</div>
         <div class="period" data-p="7h">7 Hari</div>
         <div class="period" data-p="30h">30 Hari</div>
       </div>
     </div>
+  </div>
 
-    <div class="section-head" style="margin-top:20px;">
-      <h2>Riwayat Aktivitas</h2>
-      <span class="sub">terbaru dulu</span>
+  <div class="sec">
+    <div class="sec-head"><h2>Riwayat Aktivitas</h2><span class="sub">terbaru dulu</span></div>
+    <div class="chart-card">
+      <div id="timeline"></div>
     </div>
-    <div class="chart-card" style="margin-top:0;">
-      <div class="timeline" id="timeline"></div>
-    </div>
-  </section>
+  </div>
 
-  <footer class="credit">Prototipe — Smart Collar Monitoring · Lomba Esai Agribisnis Berkelanjutan</footer>
-
-  <nav class="bottom">
-    <div class="nav-item active"><span class="ic">⌂</span>Beranda</div>
-    <div class="nav-item"><span class="ic">🐄</span>Ternak</div>
-    <div class="nav-item"><span class="ic">📍</span>Lokasi</div>
-    <div class="nav-item"><span class="ic">⚙</span>Pengaturan</div>
-  </nav>
+  <footer class="credit">TernakSehat · Smart Collar IoT · Agribisnis Berkelanjutan</footer>
 </div>
 
+<!-- ========== PAGE: TERNAK ========== -->
+<div class="page" id="pg-ternak">
+  <header class="hdr">
+    <div class="hdr-row">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div><div class="brand-name">Daftar Ternak</div><div class="brand-sub">12 ekor terdaftar</div></div>
+      </div>
+    </div>
+  </header>
+  <div class="sec" style="margin-top:12px;">
+    <div id="ternakList"></div>
+  </div>
+  <footer class="credit">TernakSehat · Smart Collar IoT</footer>
+</div>
+
+<!-- ========== PAGE: LOKASI ========== -->
+<div class="page" id="pg-lokasi">
+  <div class="map-hdr">
+    <h1>📍 Peta Lokasi Ternak</h1>
+    <div class="sub">Kandang Sumber Makmur · GPS Real-time</div>
+  </div>
+
+  <div class="map-container" id="gpsMap">
+    <!-- grid -->
+    <div class="map-grid-h" style="top:33%"></div>
+    <div class="map-grid-h" style="top:66%"></div>
+    <div class="map-grid-v" style="left:33%"></div>
+    <div class="map-grid-v" style="left:66%"></div>
+    <!-- zones -->
+    <div class="map-zone" style="left:5%;top:5%;width:40%;height:75%;"></div>
+    <div class="map-zone" style="left:52%;top:8%;width:43%;height:65%;border-color:rgba(255,107,71,0.4);"></div>
+    <div class="map-zone-lbl" style="left:7%;top:7%;">Zona A — Padang</div>
+    <div class="map-zone-lbl" style="left:54%;top:5%;">Zona B — Kandang</div>
+    <!-- compass -->
+    <div class="map-compass">🧭</div>
+    <!-- title -->
+    <div class="map-title-badge">Kandang Sumber Makmur</div>
+    <!-- pins -->
+    <div class="map-pin sehat" style="left:14%;top:35%;" title="Maemunah (SP-01)"></div>
+    <div class="map-pin-lbl" style="left:17%;top:27%;">Maemunah</div>
+    <div class="map-pin sehat" style="left:22%;top:60%;"></div>
+    <div class="map-pin sehat" style="left:30%;top:45%;"></div>
+    <div class="map-pin sehat" style="left:10%;top:55%;"></div>
+    <div class="map-pin waspada" style="left:60%;top:22%;"></div>
+    <div class="map-pin-lbl" style="left:63%;top:14%;">Si Belang</div>
+    <div class="map-pin sakit" style="left:72%;top:50%;"></div>
+    <div class="map-pin-lbl" style="left:68%;top:56%;">⚠ Sigap</div>
+    <div class="map-pin sehat" style="left:80%;top:30%;"></div>
+    <div class="map-pin sehat" style="left:65%;top:68%;"></div>
+    <!-- legend -->
+    <div class="map-legend">
+      <div class="leg-row"><div class="leg-dot" style="background:#5DAE72;"></div>Sehat</div>
+      <div class="leg-row"><div class="leg-dot" style="background:#FFD97D;"></div>Waspada</div>
+      <div class="leg-row"><div class="leg-dot" style="background:#FF6B47;"></div>Kritis</div>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:0;">
+    <div class="sec-head"><h2>Status Lokasi</h2><span class="sub">diperbarui real-time</span></div>
+  </div>
+  <div class="herd-list">
+    <div class="herd-item">
+      <div class="herd-emo">🐄</div>
+      <div class="herd-info"><b>Maemunah</b><span>SP-01 · 3 thn</span><div class="herd-loc">📍 Zona A — Padang Timur</div></div>
+      <div class="herd-status sehat">Sehat</div>
+    </div>
+    <div class="herd-item">
+      <div class="herd-emo">🐄</div>
+      <div class="herd-info"><b>Sigap</b><span>SP-04 · 4 thn</span><div class="herd-loc">📍 Zona B — Kandang Utara</div></div>
+      <div class="herd-status sakit">Kritis</div>
+    </div>
+    <div class="herd-item">
+      <div class="herd-emo">🐐</div>
+      <div class="herd-info"><b>Si Belang</b><span>KB-02 · 1.5 thn</span><div class="herd-loc">📍 Zona B — Kandang Selatan</div></div>
+      <div class="herd-status waspada">Waspada</div>
+    </div>
+    <div class="herd-item">
+      <div class="herd-emo">🐐</div>
+      <div class="herd-info"><b>Tole</b><span>KB-05 · 2 thn</span><div class="herd-loc">📍 Zona A — Padang Barat</div></div>
+      <div class="herd-status sehat">Sehat</div>
+    </div>
+  </div>
+  <footer class="credit" style="margin-top:14px;">TernakSehat · Smart Collar IoT</footer>
+</div>
+
+<!-- ========== PAGE: PENGATURAN ========== -->
+<div class="page" id="pg-setting">
+  <div class="set-hdr">
+    <h1>⚙ Pengaturan</h1>
+    <div class="sub">Kelola kerah pintar & notifikasi</div>
+  </div>
+
+  <div class="set-section">
+    <h3>Perangkat Kollar</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="collar-card">
+        <span class="collar-emo">🐄</span>
+        <div class="collar-info">
+          <b>Kollar Sigap (SP-04)</b>
+          <span>Firmware v2.1.3 · Terhubung</span>
+          <div class="collar-bat">🔋 72% · Sinyal ████░ Kuat</div>
+        </div>
+      </div>
+      <div class="collar-card">
+        <span class="collar-emo">🐐</span>
+        <div class="collar-info">
+          <b>Kollar Belang (KB-02)</b>
+          <span>Firmware v2.1.3 · Terhubung</span>
+          <div class="collar-bat">🔋 88% · Sinyal █████ Penuh</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <h3>Notifikasi</h3>
+    <div class="set-card">
+      <div class="set-row">
+        <div class="set-ic r">🌡️</div>
+        <div class="set-info"><b>Peringatan Suhu</b><span>Alert jika suhu di luar rentang normal</span></div>
+        <div class="set-toggle"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-ic r">♥</div>
+        <div class="set-info"><b>Peringatan Detak</b><span>Alert jika detak jantung abnormal</span></div>
+        <div class="set-toggle"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-ic o">🏃</div>
+        <div class="set-info"><b>Aktivitas Rendah</b><span>Alert jika aktivitas sangat menurun</span></div>
+        <div class="set-toggle"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-ic b">📍</div>
+        <div class="set-info"><b>Keluar Zona</b><span>Alert jika ternak keluar area kandang</span></div>
+        <div class="set-toggle off"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <h3>Ambang Batas Normal</h3>
+    <div class="set-card">
+      <div class="set-row">
+        <div class="set-ic o">🌡️</div>
+        <div class="set-info"><b>Suhu Sapi</b><span>38.0°C – 39.3°C</span></div>
+        <div class="set-arr">›</div>
+      </div>
+      <div class="set-row">
+        <div class="set-ic o">🌡️</div>
+        <div class="set-info"><b>Suhu Kambing</b><span>38.5°C – 39.7°C</span></div>
+        <div class="set-arr">›</div>
+      </div>
+      <div class="set-row">
+        <div class="set-ic r">♥</div>
+        <div class="set-info"><b>Detak Jantung Sapi</b><span>60 – 70 bpm</span></div>
+        <div class="set-arr">›</div>
+      </div>
+      <div class="set-row">
+        <div class="set-ic r">♥</div>
+        <div class="set-info"><b>Detak Jantung Kambing</b><span>70 – 90 bpm</span></div>
+        <div class="set-arr">›</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <h3>Akun & Kandang</h3>
+    <div class="set-card">
+      <div class="set-row">
+        <div class="set-ic g">👤</div>
+        <div class="set-info"><b>Pemilik</b><span>Budi Santoso</span></div>
+        <div class="set-arr">›</div>
+      </div>
+      <div class="set-row">
+        <div class="set-ic g">🏡</div>
+        <div class="set-info"><b>Nama Kandang</b><span>Kandang Sumber Makmur</span></div>
+        <div class="set-arr">›</div>
+      </div>
+      <div class="set-row">
+        <div class="set-ic b">📡</div>
+        <div class="set-info"><b>Interval Sinkronisasi</b><span>Setiap 5 menit</span></div>
+        <div class="set-arr">›</div>
+      </div>
+    </div>
+  </div>
+  <footer class="credit" style="margin-top:14px;">TernakSehat v2.0 · Smart Collar IoT · © 2025</footer>
+</div>
+
+<!-- ========== BOTTOM NAV ========== -->
+<nav class="bot">
+  <div class="ni on" data-pg="home"><span class="ic">⌂</span>Beranda</div>
+  <div class="ni" data-pg="ternak"><span class="ic">🐄</span>Ternak</div>
+  <div class="ni" data-pg="lokasi"><span class="ic">📍</span>Lokasi</div>
+  <div class="ni" data-pg="setting"><span class="ic">⚙</span>Pengaturan</div>
+</nav>
+
+</div><!-- /app -->
+
 <script>
+/* ===== DATA ===== */
 const animals = [
-  { id:"SP-01", name:"Maemunah", type:"cow", icon:"🐄", status:"sehat", age:"3 thn", weight:"412 kg",
-    suhu:38.5, suhuRange:"38.0–39.3°C", detak:62, detakRange:"60–70 bpm", aktivitas:78, aktivitasLabel:"Normal", ruminasi:7.2, ruminasiRange:"jam/hari",
-    trend:[38.3,38.4,38.6,38.5,38.4,38.5,38.6,38.5],
+  { id:"SP-01", name:"Maemunah", type:"cow", icon:"🐄", status:"sehat",
+    age:"3 thn", weight:"412 kg", breed:"Sapi Perah FH",
+    suhu:38.5, suhuRange:"38.0–39.3°C", suhuPct:63,
+    detak:62, detakRange:"60–70 bpm",
+    aktivitas:78, aktivitasLabel:"Normal",
+    ruminasi:7.2, ruminasiRange:"6–8 jam/hari",
+    zona:"Zona A — Padang Timur", coords:"-7.4138°S, 109.2415°E",
+    bat:85,
+    trend:{ suhu:[38.3,38.4,38.6,38.5,38.4,38.5,38.6,38.5], detak:[61,62,63,62,61,62,62,62], aktiv:[74,76,78,80,78,77,79,78] },
     timeline:[
-      {status:"sehat", title:"Pola makan normal", desc:"Ruminasi stabil 7.2 jam", time:"08:10"},
-      {status:"sehat", title:"Aktif bergerak", desc:"Aktivitas harian sesuai rata-rata", time:"06:45"},
+      {s:"sehat", t:"Pola makan normal", d:"Ruminasi stabil 7.2 jam/hari", time:"08:10"},
+      {s:"sehat", t:"Aktif bergerak", d:"Aktivitas harian sesuai rata-rata (78%)", time:"06:45"},
+      {s:"sehat", t:"Suhu stabil", d:"38.5°C, dalam rentang normal", time:"Kemarin 20:00"},
     ]},
-  { id:"SP-04", name:"Sigap", type:"cow", icon:"🐄", status:"sakit", age:"4 thn", weight:"455 kg",
-    suhu:40.1, suhuRange:"38.0–39.3°C", detak:88, detakRange:"60–70 bpm", aktivitas:21, aktivitasLabel:"Sangat rendah", ruminasi:3.1, ruminasiRange:"jam/hari",
-    trend:[38.6,38.8,39.1,39.4,39.8,40.0,40.1,40.1],
+  { id:"SP-04", name:"Sigap", type:"cow", icon:"🐄", status:"sakit",
+    age:"4 thn", weight:"455 kg", breed:"Sapi Brahman",
+    suhu:40.1, suhuRange:"38.0–39.3°C", suhuPct:87,
+    detak:88, detakRange:"60–70 bpm",
+    aktivitas:21, aktivitasLabel:"Sangat rendah",
+    ruminasi:3.1, ruminasiRange:"6–8 jam/hari",
+    zona:"Zona B — Kandang Utara", coords:"-7.4142°S, 109.2418°E",
+    bat:72,
+    trend:{ suhu:[38.6,38.8,39.1,39.4,39.8,40.0,40.1,40.1], detak:[65,68,72,76,80,84,87,88], aktiv:[75,72,65,55,40,30,24,21] },
     timeline:[
-      {status:"sakit", title:"Suhu tubuh naik tajam", desc:"40.1°C, melebihi ambang normal", time:"07:50"},
-      {status:"waspada", title:"Aktivitas menurun", desc:"Gerak turun 60% dari rata-rata", time:"05:30"},
-      {status:"sehat", title:"Kondisi normal", desc:"Vital sign dalam rentang sehat", time:"Kemarin 20:15"},
+      {s:"sakit", t:"Suhu naik tajam", d:"40.1°C, melebihi ambang normal (39.3°C)", time:"09:10"},
+      {s:"sakit", t:"Detak jantung tinggi", d:"88 bpm, normal 60–70 bpm", time:"08:40"},
+      {s:"waspada", t:"Aktivitas menurun drastis", d:"Gerak turun 60% dari rata-rata harian", time:"05:30"},
+      {s:"sehat", t:"Kondisi normal terakhir", d:"Vital sign dalam rentang sehat", time:"Kemarin 20:15"},
     ]},
-  { id:"KB-02", name:"Si Belang", type:"goat", icon:"🐐", status:"waspada", age:"1.5 thn", weight:"34 kg",
-    suhu:39.6, suhuRange:"38.5–39.7°C", detak:84, detakRange:"70–90 bpm", aktivitas:54, aktivitasLabel:"Sedikit rendah", ruminasi:5.4, ruminasiRange:"jam/hari",
-    trend:[39.0,39.1,39.3,39.4,39.5,39.6,39.6,39.6],
+  { id:"KB-02", name:"Si Belang", type:"goat", icon:"🐐", status:"waspada",
+    age:"1.5 thn", weight:"34 kg", breed:"Kambing Ettawa",
+    suhu:39.6, suhuRange:"38.5–39.7°C", suhuPct:79,
+    detak:84, detakRange:"70–90 bpm",
+    aktivitas:54, aktivitasLabel:"Sedikit rendah",
+    ruminasi:5.4, ruminasiRange:"5–7 jam/hari",
+    zona:"Zona B — Kandang Selatan", coords:"-7.4145°S, 109.2421°E",
+    bat:88,
+    trend:{ suhu:[39.0,39.1,39.3,39.4,39.5,39.6,39.6,39.6], detak:[75,76,78,80,82,83,84,84], aktiv:[70,68,62,58,55,54,54,54] },
     timeline:[
-      {status:"waspada", title:"Suhu mendekati batas atas", desc:"39.6°C, perlu dipantau", time:"09:20"},
-      {status:"sehat", title:"Makan & minum normal", desc:"Tidak ada anomali lain", time:"06:00"},
+      {s:"waspada", t:"Suhu mendekati batas atas", d:"39.6°C, batas normal 39.7°C", time:"09:20"},
+      {s:"waspada", t:"Aktivitas sedikit berkurang", d:"54%, sedikit di bawah rata-rata", time:"07:15"},
+      {s:"sehat", t:"Makan & minum normal", d:"Tidak ada anomali lain terdeteksi", time:"06:00"},
     ]},
-  { id:"KB-05", name:"Tole", type:"goat", icon:"🐐", status:"sehat", age:"2 thn", weight:"41 kg",
-    suhu:39.0, suhuRange:"38.5–39.7°C", detak:76, detakRange:"70–90 bpm", aktivitas:81, aktivitasLabel:"Normal", ruminasi:6.0, ruminasiRange:"jam/hari",
-    trend:[38.9,39.0,39.0,39.1,39.0,39.0,39.1,39.0],
+  { id:"KB-05", name:"Tole", type:"goat", icon:"🐐", status:"sehat",
+    age:"2 thn", weight:"41 kg", breed:"Kambing Kacang",
+    suhu:39.0, suhuRange:"38.5–39.7°C", suhuPct:41,
+    detak:76, detakRange:"70–90 bpm",
+    aktivitas:81, aktivitasLabel:"Normal",
+    ruminasi:6.0, ruminasiRange:"5–7 jam/hari",
+    zona:"Zona A — Padang Barat", coords:"-7.4135°S, 109.2412°E",
+    bat:91,
+    trend:{ suhu:[38.9,39.0,39.0,39.1,39.0,39.0,39.1,39.0], detak:[74,75,76,76,75,76,76,76], aktiv:[79,80,81,82,81,80,81,81] },
     timeline:[
-      {status:"sehat", title:"Kondisi stabil", desc:"Semua vital dalam rentang normal", time:"07:00"},
+      {s:"sehat", t:"Kondisi prima", d:"Semua vital dalam rentang sehat", time:"08:00"},
+      {s:"sehat", t:"Ruminasi optimal", d:"6.0 jam/hari sesuai rata-rata normal", time:"06:30"},
     ]},
 ];
 
 let activeId = "SP-04";
+let activeTab = "suhu";
 let chart;
 
-function statusLabel(s){ return s==="sehat" ? "Sehat" : s==="waspada" ? "Waspada" : "Perlu Periksa"; }
+/* ===== UTILS ===== */
+function statusLabel(s){ return s==="sehat"?"✅ Sehat":s==="waspada"?"⚠ Waspada":"🔴 Kritis"; }
+function ringColor(s){ return s==="sehat"?"#5DAE72":s==="waspada"?"#FFD97D":"#FF6B47"; }
 
-function renderSelector(){
-  const row = document.getElementById("selectorRow");
-  row.innerHTML = animals.map(a => `
-    <div class="chip ${a.id===activeId?'active':''}" data-id="${a.id}">
-      <div class="ava ${a.type}">${a.icon}<span class="status-ring ${a.status}"></span></div>
+/* ===== RENDER CHIPS ===== */
+function renderChips(){
+  document.getElementById("chipsRow").innerHTML = animals.map(a => `
+    <div class="achip ${a.id===activeId?"on":""}" data-id="${a.id}">
+      <div class="achip-ava ${a.type}">
+        <span style="font-size:20px;">${a.icon}</span>
+        <span class="sring ${a.status}"></span>
+      </div>
       <div class="nm">${a.name}</div>
       <div class="id">${a.id}</div>
-    </div>
-  `).join("");
-  row.querySelectorAll(".chip").forEach(el => el.addEventListener("click", () => {
-    activeId = el.dataset.id;
-    renderAll();
-  }));
+    </div>`).join("");
+  document.querySelectorAll(".achip").forEach(el=>el.addEventListener("click",()=>{activeId=el.dataset.id;renderAll();}));
 }
 
+/* ===== RENDER DETAIL ===== */
 function renderDetail(){
-  const a = animals.find(x => x.id === activeId);
-  const card = document.getElementById("detailCard");
-  card.innerHTML = `
-    <div class="detail-top">
-      <div class="who">
-        <div class="ava-lg">${a.icon}</div>
+  const a = animals.find(x=>x.id===activeId);
+  document.getElementById("animalName").textContent = `${a.icon} ${a.name}`;
+  document.getElementById("animalMeta").textContent = `${a.id} · ${a.age} · ${a.weight} · ${a.breed}`;
+
+  const ringCol = ringColor(a.status);
+  const dashArr = 2 * Math.PI * 38; // r=38
+  const dashOff = dashArr * (1 - a.suhuPct/100);
+
+  document.getElementById("detailCard").innerHTML = `
+    <div class="dc-top">
+      <div class="dc-who">
+        <div class="dc-av ${a.type}">${a.icon}</div>
         <div>
-          <h3>${a.name}</h3>
-          <div class="meta">${a.id} · ${a.age} · ${a.weight}</div>
+          <div class="dc-name">${a.name}</div>
+          <div class="dc-meta">${a.id} · ${a.age} · ${a.weight}</div>
         </div>
       </div>
-      <div class="status-pill ${a.status}">${statusLabel(a.status)}</div>
+      <div class="spill ${a.status}">${statusLabel(a.status)}</div>
     </div>
-    <div class="vitals-grid">
-      <div class="vital suhu"><span class="vicon">🌡</span>
-        <div class="vlabel">Suhu Tubuh</div>
-        <div class="vval">${a.suhu}<span>°C</span></div>
-        <div class="vrange">Normal: ${a.suhuRange}</div>
+
+    <div class="temp-section">
+      <div class="t-ring">
+        <svg viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="38" fill="none" stroke="#F0EAD6" stroke-width="8"/>
+          <circle cx="45" cy="45" r="38" fill="none" stroke="${ringCol}" stroke-width="8"
+            stroke-dasharray="${dashArr.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}"
+            stroke-linecap="round" transform="rotate(-90 45 45)"/>
+        </svg>
+        <div class="t-ring-in">
+          <div class="tv" style="color:${ringCol}">${a.suhu}°</div>
+          <div class="tl">Suhu</div>
+        </div>
       </div>
-      <div class="vital detak"><span class="vicon">♥</span>
-        <div class="vlabel">Detak Jantung</div>
-        <div class="vval">${a.detak}<span>bpm</span></div>
-        <div class="vrange">Normal: ${a.detakRange}</div>
+      <div class="t-detail" style="flex:1;">
+        <div class="td-row"><span class="td-k">Nilai saat ini</span><span class="td-v ${a.status==="sehat"?"ok":"bad"}">${a.suhu}°C</span></div>
+        <div class="td-row"><span class="td-k">Rentang normal</span><span class="td-v ok">${a.suhuRange}</span></div>
+        <div class="td-row"><span class="td-k">Selisih</span><span class="td-v ${a.status==="sehat"?"ok":"bad"}">${a.status==="sehat"?"+0.0":"+"+(a.suhu-39.3).toFixed(1)}°C</span></div>
+        <div class="t-bar"><div class="t-bar-f" style="width:${a.suhuPct}%;"></div></div>
+        <div style="font-size:9px;color:var(--ink3);margin-top:2px;">Posisi dalam rentang 36–41°C</div>
       </div>
-      <div class="vital aktivitas"><span class="vicon">🏃</span>
-        <div class="vlabel">Aktivitas</div>
-        <div class="vval">${a.aktivitas}<span>%</span></div>
-        <div class="vrange">${a.aktivitasLabel}</div>
+    </div>
+
+    <div class="vital-grid" style="margin-bottom:10px;">
+      <div class="vc suhu"><span class="vico">🌡️</span>
+        <div class="vl">Suhu Tubuh</div>
+        <div class="vv">${a.suhu}<em>°C</em></div>
+        <div class="vr">Normal: ${a.suhuRange}</div>
       </div>
-      <div class="vital ruminasi"><span class="vicon">🌾</span>
-        <div class="vlabel">Ruminasi</div>
-        <div class="vval">${a.ruminasi}<span>jam</span></div>
-        <div class="vrange">${a.ruminasiRange}</div>
+      <div class="vc detak"><span class="vico">♥</span>
+        <div class="vl">Detak Jantung</div>
+        <div class="vv">${a.detak}<em> bpm</em></div>
+        <div class="vr">Normal: ${a.detakRange}</div>
       </div>
+      <div class="vc aktiv"><span class="vico">🏃</span>
+        <div class="vl">Aktivitas</div>
+        <div class="vv">${a.aktivitas}<em>%</em></div>
+        <div class="vr">${a.aktivitasLabel}</div>
+      </div>
+      <div class="vc rumin"><span class="vico">🌾</span>
+        <div class="vl">Ruminasi</div>
+        <div class="vv">${a.ruminasi}<em> jam</em></div>
+        <div class="vr">Normal: ${a.ruminasiRange}</div>
+      </div>
+    </div>
+
+    <div class="gps-card">
+      <span class="gps-ic">📡</span>
+      <div class="gps-info">
+        <b>${a.zona}</b>
+        <span>Sinyal GPS aktif · Kollar 🔋${a.bat}%</span>
+        <div class="coords">${a.coords}</div>
+      </div>
+      <div class="gps-badge">LIVE</div>
     </div>
   `;
 }
 
-const vitalTabs = [
-  {key:"suhu", label:"Suhu", color:"#D9A441"},
-  {key:"detak", label:"Detak Jantung", color:"#C2543B"},
-  {key:"aktivitas", label:"Aktivitas", color:"#3E6B52"},
-];
-let activeTab = "suhu";
-
+/* ===== TABS ===== */
+const tabDefs=[{k:"suhu",l:"🌡 Suhu",c:"#FF6B47"},{k:"detak",l:"♥ Detak",c:"#FF6B47"},{k:"aktiv",l:"🏃 Aktivitas",c:"#5DAE72"}];
 function renderTabs(){
-  const row = document.getElementById("tabRow");
-  row.innerHTML = vitalTabs.map(t => `<div class="tab ${t.key===activeTab?'active':''}" data-k="${t.key}">${t.label}</div>`).join("");
-  row.querySelectorAll(".tab").forEach(el => el.addEventListener("click", () => {
-    activeTab = el.dataset.k;
-    renderTabs();
-    renderChart();
-  }));
+  document.getElementById("tabsRow").innerHTML = tabDefs.map(t=>`<div class="tab ${t.k===activeTab?"on":""}" data-k="${t.k}">${t.l}</div>`).join("");
+  document.querySelectorAll(".tab").forEach(el=>el.addEventListener("click",()=>{activeTab=el.dataset.k;renderTabs();renderChart();}));
 }
 
+/* ===== CHART ===== */
 function renderChart(){
-  const a = animals.find(x => x.id === activeId);
-  const tab = vitalTabs.find(t => t.key === activeTab);
-  const labels = ["00:00","03:00","06:00","09:00","12:00","15:00","18:00","21:00"];
-  let data = a.trend;
-  if(activeTab === "detak"){ data = a.trend.map(v => Math.round((v-36)*22 + 55)); }
-  if(activeTab === "aktivitas"){ data = a.trend.map((v,i) => Math.max(15, a.aktivitas + (i-4)*3)); }
-
+  const a = animals.find(x=>x.id===activeId);
+  const tab = tabDefs.find(t=>t.k===activeTab);
+  const labels=["00:00","03:00","06:00","09:00","12:00","15:00","18:00","21:00"];
+  const data = a.trend[activeTab];
+  const col = a.status==="sehat"?"#5DAE72":a.status==="waspada"?"#FFD97D":"#FF6B47";
   if(chart) chart.destroy();
-  const ctx = document.getElementById("vitalChart").getContext("2d");
-  chart = new Chart(ctx, {
-    type: "line",
-    data: {
-      labels,
-      datasets: [{
-        data,
-        borderColor: tab.color,
-        backgroundColor: tab.color + "22",
-        fill: true,
-        tension: 0.4,
-        pointRadius: 0,
-        pointHoverRadius: 4,
-        borderWidth: 2.5,
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { grid: { display:false }, ticks: { font:{ family:"JetBrains Mono", size:9 }, color:"#6B6856" } },
-        y: { grid: { color:"#EDEADD" }, ticks: { font:{ family:"JetBrains Mono", size:9 }, color:"#6B6856" } }
+  chart = new Chart(document.getElementById("vChart").getContext("2d"),{
+    type:"line",
+    data:{ labels, datasets:[{
+      data, borderColor:col, backgroundColor:col+"28",
+      fill:true, tension:0.4, pointRadius:3, pointBackgroundColor:col,
+      pointHoverRadius:5, borderWidth:2.5,
+    }]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{family:"JetBrains Mono",size:9},color:"#8C8569"}},
+        y:{grid:{color:"#EFF7EC"},ticks:{font:{family:"JetBrains Mono",size:9},color:"#8C8569"}}
       }
     }
   });
 }
 
+/* ===== TIMELINE ===== */
 function renderTimeline(){
-  const a = animals.find(x => x.id === activeId);
-  document.getElementById("timeline").innerHTML = a.timeline.map(t => `
+  const a = animals.find(x=>x.id===activeId);
+  document.getElementById("timeline").innerHTML = a.timeline.map(t=>`
     <div class="tl-item">
-      <div class="tl-dot ${t.status}"></div>
-      <div class="tl-content">
-        <b>${t.title}</b>
-        <p>${t.desc}</p>
-      </div>
+      <div class="tl-dot ${t.s}"></div>
+      <div class="tl-txt"><b>${t.t}</b><p>${t.d}</p></div>
       <div class="tl-time">${t.time}</div>
-    </div>
-  `).join("");
+    </div>`).join("");
 }
 
-function renderAlertBanner(){
-  const critical = animals.find(a => a.status === "sakit");
-  const banner = document.getElementById("alertBanner");
-  if(critical){
-    banner.style.display = "flex";
-    banner.querySelector("b").textContent = `${critical.name} (${critical.id}) butuh perhatian`;
-    banner.querySelector("span").textContent = `Suhu tubuh ${critical.suhu}°C & aktivitas turun drastis sejak pagi tadi.`;
-  } else {
-    banner.style.display = "none";
-  }
+/* ===== ALERT ===== */
+function renderAlert(){
+  const crit = animals.find(a=>a.status==="sakit");
+  const w = document.getElementById("alertWrap");
+  if(crit){
+    w.style.display="block";
+    document.getElementById("alertTitle").textContent=`⚠ ${crit.name} (${crit.id}) butuh perhatian!`;
+    document.getElementById("alertDesc").textContent=`Suhu ${crit.suhu}°C · Detak ${crit.detak} bpm · Aktivitas ${crit.aktivitas}%`;
+  } else { w.style.display="none"; }
 }
 
-document.querySelectorAll(".period").forEach(el => el.addEventListener("click", () => {
-  document.querySelectorAll(".period").forEach(p => p.classList.remove("active"));
-  el.classList.add("active");
+/* ===== TERNAK LIST ===== */
+function renderTernakList(){
+  document.getElementById("ternakList").innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;">`+
+    animals.map(a=>`
+      <div class="herd-item" style="cursor:pointer;" onclick="goToAnimal('${a.id}')">
+        <div class="herd-emo">${a.icon}</div>
+        <div class="herd-info">
+          <b>${a.name}</b>
+          <span>${a.id} · ${a.breed} · ${a.weight}</span>
+          <div class="herd-loc">🌡 ${a.suhu}°C &nbsp; ♥ ${a.detak}bpm &nbsp; 🏃 ${a.aktivitas}%</div>
+        </div>
+        <div class="herd-status ${a.status}">${statusLabel(a.status)}</div>
+      </div>`).join("")+`</div>`;
+}
+
+function goToAnimal(id){
+  activeId = id;
+  document.querySelectorAll(".ni").forEach(n=>{n.classList.remove("on");if(n.dataset.pg==="home")n.classList.add("on");});
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("pg-home").classList.add("active");
+  renderAll();
+  window.scrollTo(0,0);
+}
+
+/* ===== NAV ===== */
+document.querySelectorAll(".ni").forEach(el=>el.addEventListener("click",()=>{
+  document.querySelectorAll(".ni").forEach(n=>n.classList.remove("on"));
+  el.classList.add("on");
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("pg-"+el.dataset.pg).classList.add("active");
+  window.scrollTo(0,0);
+}));
+
+document.querySelectorAll(".period").forEach(el=>el.addEventListener("click",()=>{
+  document.querySelectorAll(".period").forEach(p=>p.classList.remove("on"));
+  el.classList.add("on");
   renderChart();
 }));
 
+/* ===== CLOCK ===== */
+function updateClock(){
+  const now=new Date();
+  const d=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][now.getDay()];
+  const m=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][now.getMonth()];
+  document.getElementById("tgl").textContent=`${d}, ${now.getDate()} ${m}`;
+  document.getElementById("jam").textContent=`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")} WIB`;
+}
+
 function renderAll(){
-  renderSelector();
+  renderChips();
   renderDetail();
   renderTabs();
   renderChart();
   renderTimeline();
-  renderAlertBanner();
+  renderAlert();
+  renderTernakList();
 }
 
+updateClock();
+setInterval(updateClock, 30000);
 renderAll();
 </script>
 </body>
